@@ -80,11 +80,12 @@ ArtCore Tracker is a complete platform for running a private torrent community: 
    ```bash
    git clone https://github.com/Ruf790/mybb-based-torrent-tracker.git
    ```
-2. Create an empty MySQL database (`utf8mb4`) and a user for it.
-3. Open `https://your-site/install.php` in the browser and follow the installer.
-4. Log in with the administrator account you created and review the settings in the staff panel.
-5. Set up the cron job so scheduled tasks (cleanups, H&R, promotions, notifications) run on time.
-6. On a production site, delete `install.php` and the `sql/` folder after installing.
+2. PHP dependencies are already included in the `vendor/` folder, nothing to install. (If you prefer, you can rebuild it with `composer install --no-dev`.)
+3. Create an empty MySQL database (`utf8mb4`) and a user for it.
+4. Open `https://your-site/install.php` in the browser and follow the installer.
+5. Log in with the administrator account you created and review the settings in the staff panel.
+6. Set up the cron job so scheduled tasks (cleanups, H&R, promotions, notifications) run on time.
+7. On a production site, delete `install.php` and the `sql/` folder after installing.
 
 ## Related project
 

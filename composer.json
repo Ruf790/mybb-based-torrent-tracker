@@ -1,0 +1,14 @@
+{
+    "name": "ruf790/artcore-tracker",
+    "description": "Private BitTorrent tracker with a built-in forum, PHP 8.5, based on MyBB 1.8",
+    "type": "project",
+    "license": "LGPL-3.0-or-later",
+    "require": {
+        "php": ">=8.4",
+        "arokettu/torrent-file": "^5.3",
+        "erusev/parsedown": "^1.7"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

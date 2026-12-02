@@ -1021,6 +1021,8 @@ if ($torrentFilename)
         $metadata['filename'] = $originalTorrentFilename;
     }
     $metadata['info_hash'] = $info_hash;
+	$v2full = isset($torrentObj) ? $torrentObj->v2()?->getInfoHash() : null;
+    $metadata['v2_hash'] = $v2full ? substr($v2full, 0, 40) : null;
     $metadata['size'] = (int)$size;
     $metadata['numfiles'] = (int)$numfiles;
 }

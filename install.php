@@ -3080,6 +3080,7 @@ CREATE TABLE IF NOT EXISTS `stats` (
 CREATE TABLE IF NOT EXISTS `torrents` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `info_hash` varchar(40) NOT NULL,
+  `v2_hash` char(40) DEFAULT NULL,
   `name` tinytext,
   `filename` varchar(255) NOT NULL DEFAULT '',
   `descr` longtext,
@@ -3116,6 +3117,7 @@ CREATE TABLE IF NOT EXISTS `torrents` (
   `promotion_time_type` tinyint unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `info_hash` (`info_hash`),
+  KEY `idx_v2_hash` (`v2_hash`),
   KEY `added` (`added`),
   KEY `category` (`category`),
   KEY `owner` (`owner`),

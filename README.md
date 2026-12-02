@@ -1,122 +1,99 @@
-# 🎬 PHP Torrent Tracker
+<div align="center">
 
-[![PHP](https://img.shields.io/badge/PHP-8.5-777bb3?logo=php&logoColor=white)](https://www.php.net/)
-[![MySQL](https://img.shields.io/badge/MySQL-9.7_LTS-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Composer](https://img.shields.io/badge/Composer-Required-885630?logo=composer&logoColor=white)](https://getcomposer.org/)
-[![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](LICENSE)
+# ArtCore Tracker
 
-> ⚡ A private **BitTorrent tracker** with a forum, built on a heavily reworked MyBB 1.8 core:
-> announce with anti-cheat, torrent parser (BitTorrent v1 + v2), AJAX chat, reactions,
-> notifications, requests & offers, and a full staff panel.
+**A private BitTorrent tracker with a built-in forum, written in modern PHP 8.5 on top of MyBB 1.8.**
 
-Perfect for **private communities**, testing torrent workflows, or learning how trackers work under the hood.
+![PHP](https://img.shields.io/badge/PHP-8.4%20%7C%208.5-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479A1?logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![BitTorrent](https://img.shields.io/badge/BitTorrent-v1%20%2B%20v2-0a7)
+![License](https://img.shields.io/badge/license-LGPL--3.0-blue)
 
----
+English · Русский интерфейс · Actively developed
 
-## 📸 Screenshots 
-
-### 🔹 Main Page
-![Main Page](docs/3.png)
-![Main Page](docs/4.png)
-
-### 🔹 Browse Torrent 
-![Torrent Details](docs/2.png)
-
-### 🔹 Upload page
-![Upload Details](docs/5.png)
-
-
-### 🔹 Details Page
-![Torrent Details](docs/11.jpeg)
-
-
-### 🔹 Forum
-![Forum](docs/11.jpeg)
-
-
-### 🔹 Admin Panel
-![Admin Panel](docs/9.jpeg)
+</div>
 
 ---
 
-## ✨ Features
+ArtCore Tracker is a complete platform for running a private torrent community: the announce server, the torrent catalogue, a forum, a chat, a notification center and a full staff panel, all in one PHP code base. It started as a fork of MyBB 1.8 and has been rewritten piece by piece for PHP 8.5 (`declare(strict_types=1)`, typed signatures, prepared statements everywhere).
 
-**Tracker**
-- 🔗 Announce endpoint with real-time anti-cheat checks plus a cron-based cheat detector
-- 📂 Torrent parsing via [arokettu/torrent-file](https://github.com/arokettu/torrent-file), **BitTorrent v2 (BEP 52)** info-hash support
-- 🧲 Magnet links for external / cross-seeded torrents
-- 🎁 Promotions: Free, Silver, 2× upload, 30% leech — automatic on upload or set by staff
-- 🎯 Hit & Run with automatic warnings and bans, VIP / staff exemptions
-- 🏷️ Claims (keep-seeding commitments) and seed bonus points with a full bonus log
-- 🙋 **Requests & Offers** marketplace with votes, bounties and auto-matching to uploads
-- 🎓 Exams / tasks for new members
-- ⭐ 10-star ratings for torrents and forum threads
+## Screenshots
 
-**Community**
-- 💬 **AJAX chat**: replies, @mentions with sound, private 1:1 dialogs with block list and reports, pinned message, staff archive & search
-- 🤖 **Chat bot** posts new torrents (as embedded torrent cards), requests and offers — each event switchable in settings
-- 😀 **Reactions** with the site's own smilies on chat messages, torrent comments and forum posts
-- 🔔 **Notification center** (header bell): replies, mentions, filled requests, awards, subscriptions
-- 🗨️ Forum with attachments, BBCode editor, `[torrent=ID]` cards, `[spoiler]`, `[nfo]`, tables
-- 🌍 Full **English / Russian** interface, switchable per user
+| Torrent page | Browse |
+|---|---|
+| ![Torrent page](docs/screenshots/details.png) | ![Browse](docs/screenshots/browse.png) |
 
-**Security**
-- 🔐 Mandatory TOTP 2FA for staff with backup codes; email alerts on 2FA changes and new-device logins
-- 🖥️ Known-devices tracking and session management ("log out everywhere")
-- 🛡️ CSRF protection on all POST / AJAX actions, prepared statements everywhere, bcrypt passwords
-- 🕵️ Fake-staff detection and auto-expiring IP bans
+| Forum | Staff panel |
+|---|---|
+| ![Forum](docs/screenshots/forum.png) | ![Staff panel](docs/screenshots/staff.png) |
 
-**Staff Panel**
-- 📈 Dashboard with KPI tiles and stats; activity heatmap
-- 👤 Per-user tools: activity log, security, hit & run history, audit log, usage charts
-- 🧰 Upload / download / ratio managers, mass reseed, torrent health, latest comments moderation (move / copy / merge)
-- ⚙️ Settings editor with logging of every change; cron manager
+## Features
 
-**Code**
-- 🆕 Typed PHP 8.5 codebase (`declare(strict_types=1)`, `match`, typed signatures)
-- 🧹 Vanilla JS — no jQuery dependency; Bootstrap 5 with dark theme
-- 🎨 Contextual error pages (404 / 403 / 401 / 500)
-- ⚙️ Web installer, no table-prefix legacy
+### Torrents
+- **BitTorrent v1, v2 and hybrid torrents** (BEP 52); announce reads its settings from a generated config file, never from the database
+- **Client whitelist** by peer ID and **cheat detection** (real-time checks in announce + cron analysis)
+- **Hit & Run** system with automatic warnings and bans
+- **Promotions**: freeleech, 50% and 30% leech, 2× upload and combinations; time-limited per torrent, automatic on upload, plus site-wide events with a countdown
+- Torrent page with **file tree** and file search, **screenshot gallery**, **NFO** viewer, **MediaInfo card** (resolution, HDR, codecs, audio) and **IMDb card**
+- **10-star ratings**, bookmarks, similar torrents, magnet links for public torrents
+- Comments with **file attachments**, **smilie reactions**, pinned comment and quick reply
+- **Reseed requests**, a staff **mass-reseed** tool, and **claims** (users commit to seeding old torrents)
+- **Requests and Offers** with voting, bounties in bonus points, and automatic matching of new uploads to open requests (by IMDb ID or title)
 
----
+### Community
+- **Forum** based on MyBB 1.8, with BBCode extras: `[spoiler]`, `[nfo]`, `[table]` and `[torrent=ID]` cards
+- **AJAX chat** with history, replies, mentions, pinned message, private 1:1 dialogs (with block list) and a bot that announces new uploads, requests and offers
+- **Notification center** (bell in the header) for comment replies, filled requests, reseed requests, awards and more
+- **Private messages** with attachments and a BBCode editor
 
-## ⚡ Installation
+### Users
+- **Bonus points** with a full log, **VIP** purchase, invites, ratio tools
+- **Exams and tasks** for new members
+- **TOTP two-factor authentication** for staff, bcrypt passwords, active session list with "log out everywhere"
+- Full **English and Russian** interface, switchable per user
 
-### Option A — Web Installer (Recommended)
-1. Upload all files to your web server
-2. Open `http://yoursite.com/install.php` in your browser
-3. Follow the step-by-step setup wizard:
-   - ✅ Requirements check
-   - 🗄️ Database configuration
-   - 🌐 Site settings
-   - 👤 Admin account creation
-   - 🚀 One-click install
-4. Delete `install.php` after installation
+### Staff panel
+- One consistent design for every page (dark theme supported), confirmation dialogs, Post/Redirect/Get after every change
+- Torrent, user, group, promotion, cron, bonus, VIP, H&R, exam and settings management
+- Site log, error log viewer, SQL profiler, language-file checker
 
----
+### Under the hood
+- PHP 8.5 with `strict_types`, `match`, typed signatures
+- **Prepared statements only** (`sql_query_prepared()`), CSRF checks on every POST
+- Bootstrap 5, Font Awesome 6, no external fonts or CDNs required
+- Custom error handler: staff see full error details, visitors see a short error ID
 
-## 📌 Requirements
-- PHP 8.5+
-- MySQL 9.7 LTS
-- Composer
-- mod_rewrite (Apache) or equivalent
+## Requirements
 
-## 📁 Directory Permissions
-```bash
-chmod 755 torrents/
-chmod 755 uploads/
-chmod 755 uploads/avatars/
-chmod 755 cache/
-chmod 666 include/config.php
-chmod 666 include/settings.php
-chmod 666 include/config_announce.php
-```
+| | |
+|---|---|
+| PHP | 8.4 or 8.5 |
+| PHP extensions | `mysqli`, `mbstring`, `gd`, `curl`, `fileinfo`, `openssl`, `zip`, `bz2` (`imagick` optional) |
+| Database | MySQL 8 or newer |
+| Web server | Apache 2.4 or Nginx (also works behind an Nginx reverse proxy) |
+| OS | Windows or Linux |
 
----
+## Installation
 
-## 📄 License
+1. Download the latest release or clone the repository into your web root:
+   ```bash
+   git clone https://github.com/Ruf790/mybb-based-torrent-tracker.git
+   ```
+2. Create an empty MySQL database (`utf8mb4`) and a user for it.
+3. Open `https://your-site/install.php` in the browser and follow the installer.
+4. Log in with the administrator account you created and review the settings in the staff panel.
+5. Set up the cron job so scheduled tasks (cleanups, H&R, promotions, notifications) run on time.
+6. On a production site, delete `install.php` and the `sql/` folder after installing.
 
-This project is licensed under the **GNU Lesser General Public License v3.0** — see [LICENSE](LICENSE) (LGPL v3) and [COPYING](COPYING) (GPL v3, which the LGPL builds on).
+## Related project
 
-The forum core is based on **[MyBB](https://mybb.com) 1.8** © MyBB Group, which is licensed under the LGPL v3.
-The original MyBB copyright notices are kept in the files that come from it.
+[**ArtCore Client**](https://github.com/Ruf790/artcore-torrent-client) — a Windows torrent client by the same author. It works with any tracker.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please open an issue first for larger changes.
+
+## License
+
+Released under the [GNU LGPL v3](LICENSE). The forum core is derived from [MyBB](https://mybb.com/).

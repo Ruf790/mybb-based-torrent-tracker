@@ -78,7 +78,7 @@ ArtCore Tracker is a complete platform for running a private torrent community: 
 
 1. Download the latest release or clone the repository into your web root:
    ```bash
-   git clone https://github.com/Ruf790/mybb-based-torrent-tracker.git
+   git clone https://github.com/Ruf790/artcore-tracker.git
    ```
 2. PHP dependencies are already included in the `vendor/` folder, nothing to install. (If you prefer, you can rebuild it with `composer install --no-dev`.)
 3. Create an empty MySQL database (`utf8mb4`) and a user for it.

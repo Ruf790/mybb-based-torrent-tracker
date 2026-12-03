@@ -19,6 +19,25 @@ const BANNED_GROUP_ID   = 9;               // UC_BANNED
 const MIN_UPLOAD_BYTES  = 104857600;       // 100 MB — порог попадания в список
 const FAST_UPLOAD_BPS   = 10 * 1048576;    // средняя отдача > 10 MB/s — подозрительно
 
+$lang->load('detect_cheaters');
+
+/**
+ * Строка из языкового файла detect_cheaters (с sprintf-аргументами).
+ * Если ключа нет — возвращается сам ключ.
+ */
+function dcT(string $key, string|int|float ...$args): string
+{
+    global $lang;
+    $str = (string)($lang->detect_cheaters[$key] ?? $key);
+    return $args ? vsprintf($str, $args) : $str;
+}
+
+/** То же, но уже экранированное для HTML */
+function dcH(string $key, string|int|float ...$args): string
+{
+    return e(dcT($key, ...$args));
+}
+
 /**
  * Флаги торрента — иконки с подсказками
  */
@@ -34,17 +53,17 @@ function getTorrentFlags(array $t): string
     if (($t['free'] ?? '') === 'yes')         $flags[] = $flag('fl-green',  'fa-gift',          $lang->browse['freedownload'] ?? 'Free Download');
     if (($t['silver'] ?? '') === 'yes')       $flags[] = $flag('fl-slate',  'fa-medal',         $lang->browse['silverdownload'] ?? 'Silver Download');
     if (($t['isrequest'] ?? '') === 'yes')    $flags[] = $flag('fl-blue',   'fa-hand-holding',  $lang->browse['requested'] ?? 'Requested Torrent');
-    if (($t['anonymous'] ?? '') === 'yes')    $flags[] = $flag('fl-purple', 'fa-user-secret',   'Anonymous torrent');
+    if (($t['anonymous'] ?? '') === 'yes')    $flags[] = $flag('fl-purple', 'fa-user-secret',   dcT('flag_anonymous'));
     if (($t['doubleupload'] ?? '') === 'yes') $flags[] = $flag('fl-dark',   'fa-angles-up',     $lang->browse['dupload'] ?? 'Double Upload');
     if (($t['sticky'] ?? '') === 'yes')       $flags[] = $flag('fl-amber',  'fa-thumbtack',     $lang->browse['sticky'] ?? 'Sticky Torrent');
     if (($t['isnuked'] ?? '') === 'yes')      $flags[] = $flag('fl-red',    'fa-radiation',     sprintf($lang->browse['nuked'] ?? 'Nuked: %s', $t['WhyNuked'] ?? ''));
 
     if (!isset($t['torrent_name'])) {
-        $flags[] = $flag('fl-red', 'fa-trash-can', 'Torrent deleted');
+        $flags[] = $flag('fl-red', 'fa-trash-can', dcT('flag_deleted'));
     } elseif (($t['visible'] ?? '') === 'yes') {
-        $flags[] = $flag('fl-green', 'fa-heart-pulse', 'Active torrent');
+        $flags[] = $flag('fl-green', 'fa-heart-pulse', dcT('flag_active'));
     } else {
-        $flags[] = $flag('fl-red', 'fa-skull-crossbones', 'Dead torrent');
+        $flags[] = $flag('fl-red', 'fa-skull-crossbones', dcT('flag_dead'));
     }
 
     return implode('', $flags);
@@ -77,10 +96,12 @@ function getUserPopoverHtml(array $u): string
     $up   = (int)($u['user_current_upload'] ?? 0);
 
     return sprintf(
-        '<div class="small"><b>%s:</b> %s<br><b>%s:</b> %s<br><b>Downloaded:</b> %s<br><b>Uploaded:</b> %s<br><b>Ratio:</b> %s</div>',
-        e($lang->global['jdate'] ?? 'Joined'),   e(fmtDate((int)($u['added'] ?? 0))),
-        e($lang->global['lastseen'] ?? 'Last Seen'), e(fmtDate((int)($u['lastactive'] ?? 0))),
-        e(mksize($down)), e(mksize($up)), e(calculateUserRatio($down, $up))
+        '<div class="small"><b>%s:</b> %s<br><b>%s:</b> %s<br><b>%s:</b> %s<br><b>%s:</b> %s<br><b>%s:</b> %s</div>',
+        e($lang->global['jdate'] ?? dcT('pop_joined')),        e(fmtDate((int)($u['added'] ?? 0))),
+        e($lang->global['lastseen'] ?? dcT('pop_lastseen')),   e(fmtDate((int)($u['lastactive'] ?? 0))),
+        dcH('pop_downloaded'), e(mksize($down)),
+        dcH('pop_uploaded'),   e(mksize($up)),
+        dcH('pop_ratio'),      e(calculateUserRatio($down, $up))
     );
 }
 
@@ -140,8 +161,8 @@ $query = $db->sql_query_prepared(
 
 if ($query === false) {
     error_log('Database query failed in detect_cheaters.php');
-    stdhead('Cheater Detection System - Error');
-    echo '<div class="container py-4"><div class="alert alert-danger"><i class="fas fa-database me-2"></i><strong>Database Error:</strong> Unable to retrieve cheater data. Please try again later.</div></div>';
+    stdhead(dcT('page_title_error'));
+    echo '<div class="container py-4"><div class="alert alert-danger"><i class="fas fa-database me-2"></i><strong>' . dcH('db_error_title') . '</strong> ' . dcH('db_error_text') . '</div></div>';
     stdfoot();
     exit();
 }
@@ -153,7 +174,7 @@ include_once INC_PATH . '/functions_icons.php';
 include_once INC_PATH . '/functions_ratio.php';
 require_once INC_PATH . '/functions_mkprettytime.php';
 
-stdhead('Cheater Detection System');
+stdhead(dcT('page_title'));
 ?>
 
 <?php
@@ -169,17 +190,17 @@ $dcAsset = static fn(string $rel): string =>
         <div class="dc-head">
             <span class="dc-head-icon"><i class="fas fa-user-secret"></i></span>
             <div>
-                <h1 class="dc-title">Cheater Detection</h1>
-                <div class="dc-sub">Snatches with upload but zero download on non-free torrents</div>
+                <h1 class="dc-title"><?= dcH('heading') ?></h1>
+                <div class="dc-sub"><?= dcH('subheading') ?></div>
             </div>
             <span class="dc-ver"><i class="fas fa-shield-halved me-1"></i>v<?= e(AU_VERSION) ?></span>
         </div>
         <div class="dc-rules">
-            <span class="dc-rule"><i class="fas fa-arrow-up text-success"></i>Uploaded &gt; <?= mksize(MIN_UPLOAD_BYTES) ?></span>
-            <span class="dc-rule"><i class="fas fa-arrow-down text-danger"></i>Downloaded = 0</span>
-            <span class="dc-rule"><i class="fas fa-stopwatch"></i>Leech time = 0</span>
-            <span class="dc-rule"><i class="fas fa-gift"></i>Not free / silver</span>
-            <span class="dc-rule"><i class="fas fa-user-check"></i>Enabled, not banned</span>
+            <span class="dc-rule"><i class="fas fa-arrow-up text-success"></i><?= dcH('rule_uploaded', mksize(MIN_UPLOAD_BYTES)) ?></span>
+            <span class="dc-rule"><i class="fas fa-arrow-down text-danger"></i><?= dcH('rule_downloaded') ?></span>
+            <span class="dc-rule"><i class="fas fa-stopwatch"></i><?= dcH('rule_leechtime') ?></span>
+            <span class="dc-rule"><i class="fas fa-gift"></i><?= dcH('rule_notfree') ?></span>
+            <span class="dc-rule"><i class="fas fa-user-check"></i><?= dcH('rule_enabled') ?></span>
         </div>
     </div>
 
@@ -188,25 +209,25 @@ $dcAsset = static fn(string $rel): string =>
         <div class="col-6 col-md-3">
             <div class="dc-card dc-stat">
                 <span class="dc-stat-icon ic-purple"><i class="fas fa-list-check"></i></span>
-                <div><div class="dc-stat-label">Suspicious snatches</div><div class="dc-stat-value"><?= number_format($totalRecords) ?></div></div>
+                <div><div class="dc-stat-label"><?= dcH('stat_snatches') ?></div><div class="dc-stat-value"><?= number_format($totalRecords) ?></div></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="dc-card dc-stat">
                 <span class="dc-stat-icon ic-blue"><i class="fas fa-users"></i></span>
-                <div><div class="dc-stat-label">Users involved</div><div class="dc-stat-value"><?= number_format($uniqueUsers) ?></div></div>
+                <div><div class="dc-stat-label"><?= dcH('stat_users') ?></div><div class="dc-stat-value"><?= number_format($uniqueUsers) ?></div></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="dc-card dc-stat">
                 <span class="dc-stat-icon ic-green"><i class="fas fa-cloud-arrow-up"></i></span>
-                <div><div class="dc-stat-label">Uploaded total</div><div class="dc-stat-value"><?= mksize($totalUploaded) ?></div></div>
+                <div><div class="dc-stat-label"><?= dcH('stat_uploaded') ?></div><div class="dc-stat-value"><?= mksize($totalUploaded) ?></div></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="dc-card dc-stat">
                 <span class="dc-stat-icon ic-red"><i class="fas fa-triangle-exclamation"></i></span>
-                <div><div class="dc-stat-label">High risk</div><div class="dc-stat-value"><?= number_format($highRiskRows) ?></div></div>
+                <div><div class="dc-stat-label"><?= dcH('stat_highrisk') ?></div><div class="dc-stat-value"><?= number_format($highRiskRows) ?></div></div>
             </div>
         </div>
     </div>
@@ -214,11 +235,11 @@ $dcAsset = static fn(string $rel): string =>
     <!-- Таблица -->
     <div class="dc-card overflow-hidden">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
-            <span class="fw-bold"><i class="fas fa-table-list me-2 text-body-secondary"></i>Suspicious Activity</span>
+            <span class="fw-bold"><i class="fas fa-table-list me-2 text-body-secondary"></i><?= dcH('table_title') ?></span>
             <?php if ($totalRecords > 0): ?>
                 <span class="dc-muted">
-                    <i class="fas fa-eye me-1"></i><?= number_format($start + 1) ?>–<?= number_format(min($start + $perPage, $totalRecords)) ?> of <?= number_format($totalRecords) ?>
-                    · page <?= $page ?>/<?= $totalPages ?>
+                    <i class="fas fa-eye me-1"></i><?= dcH('showing_range', number_format($start + 1), number_format(min($start + $perPage, $totalRecords)), number_format($totalRecords)) ?>
+                    · <?= dcH('page_of', $page, $totalPages) ?>
                 </span>
             <?php endif; ?>
         </div>
@@ -227,12 +248,12 @@ $dcAsset = static fn(string $rel): string =>
             <table class="table dc-table">
                 <thead>
                     <tr>
-                        <th><i class="fas fa-user"></i>User</th>
-                        <th><i class="fas fa-magnet"></i>Torrent</th>
-                        <th><i class="fas fa-upload"></i>Uploaded</th>
-                        <th><i class="fas fa-network-wired"></i>Client</th>
-                        <th><i class="fas fa-clock"></i>Time</th>
-                        <th class="text-end"><i class="fas fa-bolt"></i>Actions</th>
+                        <th><i class="fas fa-user"></i><?= dcH('th_user') ?></th>
+                        <th><i class="fas fa-magnet"></i><?= dcH('th_torrent') ?></th>
+                        <th><i class="fas fa-upload"></i><?= dcH('th_uploaded') ?></th>
+                        <th><i class="fas fa-network-wired"></i><?= dcH('th_client') ?></th>
+                        <th><i class="fas fa-clock"></i><?= dcH('th_time') ?></th>
+                        <th class="text-end"><i class="fas fa-bolt"></i><?= dcH('th_actions') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -256,8 +277,8 @@ $dcAsset = static fn(string $rel): string =>
                         $neverDl  = (int)($r['user_current_download'] ?? 0) === 0;
                         $riskHigh = $neverDl || $isFast;
                         $riskWhy  = $neverDl
-                            ? 'User has never downloaded anything, but uploaded on a non-free torrent'
-                            : ($isFast ? 'Average upload speed is above ' . mksize(FAST_UPLOAD_BPS) . '/s' : 'Upload without any download on this torrent');
+                            ? dcT('risk_why_never')
+                            : ($isFast ? dcT('risk_why_fast', mksize(FAST_UPLOAD_BPS)) : dcT('risk_why_upload'));
 
                         $av = format_avatar($r['avatar'] ?? '', $r['avatardimensions'] ?? '');
                         $avatarHtml = (!empty($av['image']) && empty($av['is_placeholder']))
@@ -279,10 +300,10 @@ $dcAsset = static fn(string $rel): string =>
                                            data-bs-html="true" data-bs-container="body"
                                            data-bs-title="<?= e($safeName) ?>"
                                            data-bs-content="<?= e(getUserPopoverHtml($r)) ?>"><?= format_name($safeName, (int)($r['usergroup'] ?? 0)) ?></a>
-                                        <div class="dc-muted"><?= e((string)($r['group_title'] ?? 'No Group')) ?></div>
+                                        <div class="dc-muted"><?= e((string)($r['group_title'] ?? dcT('no_group'))) ?></div>
                                         <span class="dc-risk <?= $riskHigh ? 'dc-risk-high' : 'dc-risk-medium' ?> mt-1"
                                               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-content="<?= e($riskWhy) ?>">
-                                            <i class="fas <?= $riskHigh ? 'fa-circle-exclamation' : 'fa-circle-question' ?>"></i><?= $riskHigh ? 'High risk' : 'Check' ?>
+                                            <i class="fas <?= $riskHigh ? 'fa-circle-exclamation' : 'fa-circle-question' ?>"></i><?= $riskHigh ? dcH('risk_high') : dcH('risk_check') ?>
                                         </span>
                                     </div>
                                 </div>
@@ -295,13 +316,13 @@ $dcAsset = static fn(string $rel): string =>
                                         <i class="fas fa-magnet text-danger me-1"></i><?= e($torrentName) ?>
                                     </a>
                                 <?php else: ?>
-                                    <span class="dc-muted"><i class="fas fa-trash-can me-1"></i>Deleted torrent #<?= $tid ?></span>
+                                    <span class="dc-muted"><i class="fas fa-trash-can me-1"></i><?= dcH('deleted_torrent', $tid) ?></span>
                                 <?php endif; ?>
                                 <div class="mt-1 d-flex align-items-center flex-wrap">
                                     <span class="dc-flags"><?= getTorrentFlags($r) ?></span>
                                     <span class="dc-peers">
-                                        <span title="Seeders"><i class="fas fa-arrow-up text-success me-1"></i><?= ts_nf((int)($r['seeders'] ?? 0)) ?></span>
-                                        <span title="Leechers"><i class="fas fa-arrow-down text-danger me-1"></i><?= ts_nf((int)($r['leechers'] ?? 0)) ?></span>
+                                        <span title="<?= dcH('seeders') ?>"><i class="fas fa-arrow-up text-success me-1"></i><?= ts_nf((int)($r['seeders'] ?? 0)) ?></span>
+                                        <span title="<?= dcH('leechers') ?>"><i class="fas fa-arrow-down text-danger me-1"></i><?= ts_nf((int)($r['leechers'] ?? 0)) ?></span>
                                     </span>
                                 </div>
                             </td>
@@ -310,16 +331,16 @@ $dcAsset = static fn(string $rel): string =>
                             <td>
                                 <div class="dc-up"><i class="fas fa-arrow-up me-1"></i><?= mksize($uploadedB) ?></div>
                                 <div class="dc-speed <?= $isFast ? 'is-fast' : 'dc-muted' ?>">
-                                    <i class="fas fa-gauge-high me-1"></i><?= $speedBps > 0 ? mksize($speedBps) . '/s avg' : 'speed n/a' ?>
+                                    <i class="fas fa-gauge-high me-1"></i><?= $speedBps > 0 ? dcH('avg_speed', mksize($speedBps)) : dcH('speed_na') ?>
                                 </div>
                             </td>
 
                             <!-- Client -->
                             <td>
-                                <div><span class="dc-agent" title="<?= e((string)($r['agent'] ?? 'Unknown')) ?>"><i class="fas fa-desktop me-1 text-body-secondary"></i><?= e((string)($r['agent'] ?? 'Unknown')) ?></span></div>
+                                <div><span class="dc-agent" title="<?= e((string)($r['agent'] ?? dcT('unknown'))) ?>"><i class="fas fa-desktop me-1 text-body-secondary"></i><?= e((string)($r['agent'] ?? dcT('unknown'))) ?></span></div>
                                 <div class="mt-1 d-flex flex-wrap gap-1">
-                                    <span class="dc-copy" data-copy="<?= e((string)($r['ip'] ?? '')) ?>" title="Click to copy"><i class="fas fa-location-dot me-1"></i><?= e((string)($r['ip'] ?? '0.0.0.0')) ?></span>
-                                    <span class="dc-copy" data-copy="<?= (int)($r['port'] ?? 0) ?>" title="Port — click to copy"><i class="fas fa-plug me-1"></i><?= (int)($r['port'] ?? 0) ?></span>
+                                    <span class="dc-copy" data-copy="<?= e((string)($r['ip'] ?? '')) ?>" title="<?= dcH('click_to_copy') ?>"><i class="fas fa-location-dot me-1"></i><?= e((string)($r['ip'] ?? '0.0.0.0')) ?></span>
+                                    <span class="dc-copy" data-copy="<?= (int)($r['port'] ?? 0) ?>" title="<?= dcH('port_click_to_copy') ?>"><i class="fas fa-plug me-1"></i><?= (int)($r['port'] ?? 0) ?></span>
                                 </div>
                             </td>
 
@@ -335,10 +356,10 @@ $dcAsset = static fn(string $rel): string =>
                             <!-- Actions -->
                             <td class="text-end">
                                 <div class="dc-actions">
-                                    <a class="dc-act" href="<?= e($profileLink) ?>" title="Profile"><i class="fas fa-user"></i></a>
-                                    <a class="dc-act" href="<?= e($BASEURL . '/admin/edituser.php?action=edituser&userid=' . $uid) ?>" title="Edit user"><i class="fas fa-user-pen"></i></a>
+                                    <a class="dc-act" href="<?= e($profileLink) ?>" title="<?= dcH('act_profile') ?>"><i class="fas fa-user"></i></a>
+                                    <a class="dc-act" href="<?= e($BASEURL . '/admin/edituser.php?action=edituser&userid=' . $uid) ?>" title="<?= dcH('act_edit_user') ?>"><i class="fas fa-user-pen"></i></a>
                                     <?php if ($torrentName !== ''): ?>
-                                        <a class="dc-act" href="<?= e($torrentLink) ?>" target="_blank" rel="noopener" title="Torrent"><i class="fas fa-up-right-from-square"></i></a>
+                                        <a class="dc-act" href="<?= e($torrentLink) ?>" target="_blank" rel="noopener" title="<?= dcH('act_torrent') ?>"><i class="fas fa-up-right-from-square"></i></a>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -349,8 +370,8 @@ $dcAsset = static fn(string $rel): string =>
                         <td colspan="6">
                             <div class="dc-empty">
                                 <i class="fas fa-circle-check"></i>
-                                <div class="fw-semibold">No suspicious activity found</div>
-                                <div class="small">All users appear to be following the rules.</div>
+                                <div class="fw-semibold"><?= dcH('empty_title') ?></div>
+                                <div class="small"><?= dcH('empty_text') ?></div>
                             </div>
                         </td>
                     </tr>
@@ -367,26 +388,26 @@ $dcAsset = static fn(string $rel): string =>
     <!-- Легенда -->
     <?php if ($totalRecords > 0): ?>
     <div class="dc-card mt-3">
-        <div class="px-3 py-2 border-bottom fw-bold"><i class="fas fa-key me-2 text-body-secondary"></i>Legend</div>
+        <div class="px-3 py-2 border-bottom fw-bold"><i class="fas fa-key me-2 text-body-secondary"></i><?= dcH('legend') ?></div>
         <div class="row g-3 p-3">
             <div class="col-md-6">
-                <div class="dc-muted fw-bold text-uppercase mb-2 dc-legend-title">Torrent flags</div>
+                <div class="dc-muted fw-bold text-uppercase mb-2 dc-legend-title"><?= dcH('legend_flags') ?></div>
                 <div class="row row-cols-2 g-1">
-                    <div class="dc-legend-item"><span class="dc-flag fl-green"><i class="fas fa-gift"></i></span>Free</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-slate"><i class="fas fa-medal"></i></span>Silver</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-blue"><i class="fas fa-hand-holding"></i></span>Requested</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-purple"><i class="fas fa-user-secret"></i></span>Anonymous</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-dark"><i class="fas fa-angles-up"></i></span>Double upload</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-amber"><i class="fas fa-thumbtack"></i></span>Sticky</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-green"><i class="fas fa-heart-pulse"></i></span>Active</div>
-                    <div class="dc-legend-item"><span class="dc-flag fl-red"><i class="fas fa-skull-crossbones"></i></span>Dead / nuked</div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-green"><i class="fas fa-gift"></i></span><?= dcH('legend_free') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-slate"><i class="fas fa-medal"></i></span><?= dcH('legend_silver') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-blue"><i class="fas fa-hand-holding"></i></span><?= dcH('legend_requested') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-purple"><i class="fas fa-user-secret"></i></span><?= dcH('legend_anonymous') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-dark"><i class="fas fa-angles-up"></i></span><?= dcH('legend_doubleup') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-amber"><i class="fas fa-thumbtack"></i></span><?= dcH('legend_sticky') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-green"><i class="fas fa-heart-pulse"></i></span><?= dcH('legend_active') ?></div>
+                    <div class="dc-legend-item"><span class="dc-flag fl-red"><i class="fas fa-skull-crossbones"></i></span><?= dcH('legend_dead_nuked') ?></div>
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="dc-muted fw-bold text-uppercase mb-2 dc-legend-title">Risk level</div>
-                <div class="dc-legend-item"><span class="dc-risk dc-risk-high"><i class="fas fa-circle-exclamation"></i>High risk</span>User never downloaded anything, or average upload &gt; <?= mksize(FAST_UPLOAD_BPS) ?>/s</div>
-                <div class="dc-legend-item"><span class="dc-risk dc-risk-medium"><i class="fas fa-circle-question"></i>Check</span>Upload without download on this torrent</div>
-                <div class="dc-muted mt-2"><i class="fas fa-circle-info me-1"></i>This is a heuristic, not proof. Check peers and client history before taking action.</div>
+                <div class="dc-muted fw-bold text-uppercase mb-2 dc-legend-title"><?= dcH('legend_risk') ?></div>
+                <div class="dc-legend-item"><span class="dc-risk dc-risk-high"><i class="fas fa-circle-exclamation"></i><?= dcH('risk_high') ?></span><?= dcH('legend_high_desc', mksize(FAST_UPLOAD_BPS)) ?></div>
+                <div class="dc-legend-item"><span class="dc-risk dc-risk-medium"><i class="fas fa-circle-question"></i><?= dcH('risk_check') ?></span><?= dcH('legend_check_desc') ?></div>
+                <div class="dc-muted mt-2"><i class="fas fa-circle-info me-1"></i><?= dcH('legend_note') ?></div>
             </div>
         </div>
     </div>

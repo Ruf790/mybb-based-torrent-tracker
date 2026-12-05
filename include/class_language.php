@@ -176,23 +176,19 @@ class trackerlanguage
 	public $chat;
 	public $query_explain;
 	public $offers;
-	public $invites;
-	
+	public $invites;	
 	public $tweak_tracker;
-	
-	public $exam_functions;
-	
-	public $news;
-	
-	public $announcements2;
-	
+	public $exam_functions;	
+	public $news;	
+	public $announcements2;	
 	public $attachment_types;
-	
 	public $claims_admin;
-	
 	public $requests;
-	
 	public $uploadadd;
+	public $t_edit;
+	public $amountbonus;
+	
+	public $detect_cheaters;
 	
 	
 	
